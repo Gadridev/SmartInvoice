@@ -1,0 +1,18 @@
+import express from "express";
+import authRouter from "./routes/authRoute.js";
+import supplierRouter from "./routes/supplierRoute.js";
+import invoiceRouter from "./routes/invoiceRoute.js";
+import ErrorMiddleware from "./middleware/ErrorMiddleware.js";
+
+const app = express();
+
+app.use(express.json());
+
+app.use("/api/auth", authRouter);
+app.use("/api/suppliers", supplierRouter);
+app.use("/api/invoices", invoiceRouter);
+
+app.use(ErrorMiddleware);
+
+export default app;
+
