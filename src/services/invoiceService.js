@@ -16,7 +16,6 @@ export async function createInvoiceService(userId, payload) {
   if (!supplier) {
     throw new AppError("Supplier not found or access denied", 403);
   }
-
   if (!amount || amount <= 0) {
     throw new AppError("Amount must be greater than 0", 422);
   }
@@ -39,8 +38,8 @@ export async function listInvoicesService(
   userId,
   { status, supplierId, page = 1, limit = 15 } = {},
 ) {
-  console.log(page,limit);
-  
+  console.log(page, limit);
+
   page = Math.max(1, Number(page));
   limit = Math.min(100, Math.max(1, Number(limit)));
   const skip = (page - 1) * limit;
@@ -54,11 +53,10 @@ export async function listInvoicesService(
     .skip(skip)
     .limit(limit);
 
-  const result = invoices.map((invoice) => {
+  const result = invoices.map((invoice) =>  {
     const totalPaid = invoice.totalPaid || 0;
     const amount = invoice.amount || 0;
     const statusComputed = computeStatus(amount, totalPaid);
-
     return {
       ...invoice.toObject(),
       supplierName: invoice.supplierId?.name,
@@ -74,7 +72,6 @@ export async function listInvoicesService(
     }
     return result.filter((i) => i.status === status);
   }
-
   return result;
 }
 
@@ -87,6 +84,7 @@ export async function getInvoiceByIdService(userId, invoiceId) {
   if (!invoice) {
     throw new AppError("Invoice not found", 404);
   }
+  console.log(invoice);
 
   const totalPaid = invoice.totalPaid || 0;
   const amount = invoice.amount || 0;
@@ -103,13 +101,24 @@ export async function getInvoiceByIdService(userId, invoiceId) {
 // 🔹 UPDATE INVOICE
 export async function updateInvoiceService(userId, invoiceId, payload) {
   const invoice = await Invoice.findOne({ _id: invoiceId, userId });
-
+  const supplier = await Supplier.findOne({ _id: payload.supplierId, userId });
+  if (payload.supplierId && !supplier) {
+    throw new AppError("Supplier not found or access denied", 403);
+  }
   if (!invoice) {
     throw new AppError("Invoice not found", 404);
   }
 
   if ((invoice.totalPaid || 0) >= (invoice.amount || 0)) {
     throw new AppError("Invoice is fully paid and cannot be modified", 422);
+  }
+  if (payload.amount !== undefined) {
+    const newAmount = payload.amount;
+    const totalPaid = invoice.totalPaid || 0;
+
+    if (newAmount < totalPaid) {
+      throw new AppError("Amount cannot be less than total paid", 422);
+    }
   }
 
   const allowedFields = ["amount", "dueDate", "description", "supplierId"];

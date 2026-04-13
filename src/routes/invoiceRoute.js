@@ -12,7 +12,7 @@ import {
   listInvoices,
   updateInvoice,
 } from "../controller/InvoiceController.js";
-import { createPayment,getPayments } from "../controller/PaymentController.js";
+import { createPayment,getPagPayment,getPayments } from "../controller/PaymentController.js";
 import { createPaymentSchema } from "../validation/paymentSchema.js";
 
 const router = express.Router();
@@ -26,6 +26,7 @@ router.post("/:id/payments", validateRequest(createPaymentSchema), createPayment
 router.get("/:id/payments", getPayments);
 router.put("/:id", validateRequest(updateInvoiceSchema), updateInvoice);
 router.delete("/:id", deleteInvoice);
+router.get("/:invoiceId/payments",getPagPayment)
 
 export default router;
 
