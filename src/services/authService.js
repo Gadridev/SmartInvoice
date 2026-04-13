@@ -5,6 +5,7 @@ import AppError from "../utils/AppError.js";
 export async function signupService({ name, email, password }) {
   const hashedPassword = await bcrypt.hash(password, 12);
   try {
+   
     const newUser = await User.create({
       name,
       email,
@@ -13,9 +14,6 @@ export async function signupService({ name, email, password }) {
     });
     return newUser;
   } catch (err) {
-    if (err?.code === 11000) {
-      throw new AppError("Email already exists", 422);
-    }
     throw err;
   }
 }
